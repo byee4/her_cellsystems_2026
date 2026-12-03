@@ -5,7 +5,7 @@ Wei X, Olson S, Zhan L, Aigner S, Graveley BR, Yeo GW. *Cell Systems* 17(6):1015
 DOI: [10.1016/j.cels.2026.101588](https://doi.org/10.1016/j.cels.2026.101588) (PMID 42025161).
 
 This repository holds B. Yee's code for the paper: the Skipper v1.99.0 eCLIP processing configs and manifests behind
-the deposited GEO files and the eCLIP outputs the analyses read, the QC-metric jobs run for the submission, the
+the deposited GEO files and the eCLIP outputs read by Her's annotation, QC, motif and overlap notebooks, the QC-metric jobs run for the submission, the
 antibody RRID lookup for the Key Resources Table, and the scripts that built the GEO metadata sheets. The analyses,
 figures and deep-learning models are H.-L. Her's (see "Co-author analyses").
 
@@ -25,18 +25,18 @@ Each experiment has IP and size-matched input, two replicates each. Processed fi
 
 | File | Description | Feeds |
 |---|---|---|
-| `01_skipper_processing/encore/Skipper_{HepG2,K562}-1.99.0.yaml` | Skipper 1.99.0 configs, ENCORE (from byee4/encore, branch `skipper-1.99.0`) | GSE315347 bigWigs and enriched-window TSVs; eCLIP outputs read by all analyses |
+| `01_skipper_processing/encore/Skipper_{HepG2,K562}-1.99.0.yaml` | Skipper 1.99.0 configs, ENCORE (from byee4/encore, branch `skipper-1.99.0`) | GSE315347 bigWigs and enriched-window TSVs; eCLIP outputs read by Her's annotation/QC/motif/overlap notebooks (Fig. 1 and QC, probable) |
 | `01_skipper_processing/encore/Skipper_manifest_{HepG2,K562}_20230727.csv.wexpt.csv` | Sample manifests for those configs (byee4/encore, branch `skipper-legacy`, `old_runs/`) | as above |
 | `01_skipper_processing/encore2/Skipper_{HepG2,K562}-1.99.0.yaml` | Skipper 1.99.0 configs, ENCORE2 (byee4/encode5, branch `skipper-1.99.0`) | GSE315406 bigWigs and TSVs |
 | `01_skipper_processing/encore2/Skipper_manifest_*.csv` | The seven manifests the ENCORE2 1.99.0 output was built from (byee4/encode5, branches `skipper-legacy` and `skipper-1.99.0`) | as above |
-| `01_skipper_processing/encode3/Skipper_{HepG2,K562}-1.99.0.yaml`, `encode3_manifest_{H,K}_fastq.csv` | Skipper 1.99.0 reprocessing of ENCODE3 eCLIP (paired-end; byee4/encode, branch `skipper-1.99.0`) | ENCODE3 eCLIP outputs read by the analyses (probable) |
+| `01_skipper_processing/encode3/Skipper_{HepG2,K562}-1.99.0.yaml`, `encode3_manifest_{H,K}_fastq.csv` | Skipper 1.99.0 reprocessing of ENCODE3 eCLIP (paired-end; byee4/encode, branch `skipper-1.99.0`) | ENCODE3 eCLIP outputs read by Her's annotation/QC/motif/overlap notebooks (Fig. 1 and QC, probable) |
 | `01_skipper_processing/encode3/rerun_failed/` | Skipper 1.99.0 run of the ENCODE3 experiments that failed ENCODE QC | `encode3/.../1.99.0/failed` outputs read by the QC analysis (probable) |
 | `02_qc_metrics/generate_gc_bias.ipynb` | Writes jobs for per-experiment GC-bias metrics from Skipper count tables | GC-bias metrics read by Her's eCLIP QC notebook (probable) |
 | `02_qc_metrics/generate_odds_data.ipynb` | Writes jobs for replicate reproducibility odds ratios (`check_window_concordance.R`) | reproducibility odds ratios read by Her's eCLIP QC notebook (probable) |
 | `02_qc_metrics/nreads_cmds_encode.ipynb`, `nreads_cmds_encore.ipynb` | Reads in fine-mapped windows per library (ENCODE3, ENCORE, ENCORE2) | reads-in-peaks metric read by Her's eCLIP QC notebook (probable) |
 | `02_qc_metrics/generate_uniq_fragment_file.ipynb` | Rebuilds `QC/unique_fragments.csv` for the ENCODE3 failed run | Skipper QC table for ENCODE3 failed run (probable) |
 | `03_key_resources/key_resources_antibody_rrids.ipynb` | Adds RRIDs to the antibody list (original name `Untitled.ipynb`) | Key Resources Table antibodies (probable) |
-| `04_geo_submission/*.py`, `WORKFLOW.md` | Build and correct the GEO metadata sheets (titles, Manual_QC filter, raw/processed file columns, FASTQ links); `WORKFLOW.md` records the order they were run | GEO metadata for GSE315347 (272 samples) and GSE315406 (228 samples) |
+| `04_geo_submission/*.py`, `WORKFLOW.md` | Build and correct the GEO metadata sheets (titles, Manual_QC filter, raw/processed file columns, FASTQ links); `WORKFLOW.md` records the order they were run | GEO metadata for GSE315347 (272 samples) and GSE315406 (228 samples): sample rows confirmed; the MD5 tab and the final 2025-12-31 edit were not scripted (see Notes) |
 
 How each link was checked:
 
@@ -71,6 +71,7 @@ How each link was checked:
 | gnomAD scaling, selection in binding sites, poison exons (Fig. 5, Supp. Fig. 4) | H.-L. Her | `hsuan-lin_her/projects/ENCODE/5_gnomAD_reference_scaling/`, `6_gnomAD_popgen_analysis/` |
 | ClinVar pathogenic variants (Fig. 6) | H.-L. Her | `hsuan-lin_her/projects/ENCODE/7_ClinVar_analysis/` |
 | Skipper fork used for the analyses (incl. `check_window_concordance.R` and `quantify_gcbias.py` run by `02_qc_metrics/`) | H.-L. Her, E. A. Boyle | `hsuan-lin_her/projects/skipper/`; public: github.com/algaebrown/skipper (branch `vbb63a25-tscc-charlene`), github.com/YeoLab/skipper |
+| Her's own Skipper runs of the ENCODE3 and ENCORE eCLIP samples, read by the RBP-mutation, RBPNet, gnomAD and ClinVar analyses (Figs. 2-6) and in part by the motif analysis | H.-L. Her | `hsuan-lin_her/projects/ENCODE/configs/` |
 | Wet-lab eCLIP | lab co-authors | Not code |
 
 Figure assignments follow Her's analysis README; the published full text was not available to check panel letters.
@@ -92,6 +93,27 @@ Figure assignments follow Her's analysis README; the published full text was not
   K562_20240206 (three parts), K562_20240505, K562_2024-07-25 and K562_2024-09-09. PABPC1_K562_5117 and
   USP39_K562_5116 are only in K562_2024-11-12; three GEO experiments are only in K562_2025-02-14. The HepG2 config
   names `Skipper_manifest_HepG2_20240505.csv`, which no longer exists in the folder or in git history.
+- KHSRP_K562_5001 and UPF1_K562_5002 are in both `Skipper_manifest_K562_20240206.csv` (CLIP adapter `InvRNA1.fasta`) and
+  `Skipper_manifest_K562_2024-07-25.csv` (`InvRNA4.fasta`); the rows differ only in the adapter. They were re-run on
+  2024-07-25 with the corrected adapter, and GEO holds that run: all 16 of their GSE315406 bigWigs (GSM9426909-16) are
+  dated 07/25/2024, and the 336 bigWigs dated 2024-02 equal (40 K562 + 2 HepG2) x 8 without them. Their superseded
+  rows are removed from the 20240206 manifest in a separate commit; the first commit has the manifest as run.
+- Which manifests sat beside each 1.99.0 output is recorded in B. Yee's `tests/rbp_ark.tsv` in
+  github.com/byee4/globus-transfer-tool (read by Her's `0_rbp_id_coverter.ipynb` and `4_generate_successful_configs.ipynb`).
+  It lists the ENCORE2 output manifests as `*.reviewed.csv` (the manifests here with a Manual_QC column added) and the
+  ENCODE3 v1 output as split manifests `encode3_manifest_{H,K}_fastq_{1,2}.csv`. The `.reviewed.csv` and split files
+  survive in no folder or git history; the kept unsplit ENCODE3 manifests were not checked against the splits.
+- The RBP-mutation, RBPNet, gnomAD and ClinVar analyses (Figs. 2-6) read Her's own Skipper runs of the same ENCODE3/ENCORE samples
+  (her Skipper fork; configs under `hsuan-lin_her/projects/ENCODE/configs/`), not the 1.99.0 outputs here. The 1.99.0
+  outputs are read by her annotation, QC, motif and overlap notebooks.
+- `02_qc_metrics/generate_odds_data.ipynb` globs `adhoc/output/tested_windows/`, which at run time (2025-05-22) held
+  998 symlinks to the 1.99.0 `output/tested_windows/*.tested_windows.tsv.gz` files (ENCODE3 v1 446, ENCODE3 failed 106,
+  ENCORE 240, ENCORE2 206). The command that made the links was not saved. A notebook comment says RBM5_K562_5018 and
+  RCC2_HepG2_590 ran but gave no output.
+- GEO sheets: the final `GEO_submission_encore{,2}_BY.xlsx` were saved 2025-12-31 10:38, after the last kept script
+  (2025-12-30 22:48). No kept or dropped script writes the MD5 Checksums tab, and the ENCORE2 MD5 tab changed between the
+  last backup and the final sheet (20 more rows, checksum and file-name columns swapped). `processed.checksums` and
+  `raw.checksums` were made by commands that were not saved.
 - Superseded 1.99.0 configs (`Skipper_config_HepG2_20231231.yaml`, `Skipper_K562-1.99.0-APOBEC3Credo.yaml`, identical
   to the K562 config) are left out.
 - GEO gaps: no `reproducible_enriched_windows` TSV for RPS10_K562_4104 (GSE315347) or PABPN1_HepG2_5062 (GSE315406).
