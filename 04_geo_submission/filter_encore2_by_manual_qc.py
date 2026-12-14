@@ -10,14 +10,11 @@ from pathlib import Path
 import glob
 
 def get_passed_experiments_encore2(csv_pattern):
-    """
-    Get list of experiments that passed Manual_QC from encore2 CSV files.
+    """Return experiments marked PASS in CSVs matching csv_pattern.
 
-    Args:
-        csv_pattern: Glob pattern to find CSV files
-
-    Returns:
-        set: Set of experiment names that passed QC
+    csv_pattern is a glob pattern. Match the Manual_QC header and PASS value
+    without case sensitivity, skip files without that header, and collapse
+    Experiment names into a set. CSV and other column errors propagate.
     """
     passed_experiments = set()
     csv_files = glob.glob(csv_pattern)
@@ -50,13 +47,10 @@ def get_passed_experiments_encore2(csv_pattern):
     return passed_experiments
 
 def extract_experiment_from_library_name(library_name):
-    """
-    Extract experiment identifier from library name.
+    """Return the experiment prefix of library_name.
 
-    Library name format: RBP_CELLLINE_ACCESSION_TYPE_repN
-    Experiment format: RBP_CELLLINE_ACCESSION
-
-    Example: KHSRP_K562_5001_IP_rep1 -> KHSRP_K562_5001
+    A library is RBP_CELLLINE_ACCESSION_TYPE_repN; return its first three
+    underscore-separated components. Empty or shorter names return None.
     """
     if not library_name:
         return None
@@ -69,13 +63,14 @@ def extract_experiment_from_library_name(library_name):
     return None
 
 def filter_geo_submission(input_file, output_file, passed_experiments):
-    """
-    Filter GEO submission Excel file to only include passed experiments.
+    """Filter a GEO Metadata worksheet to passed_experiments.
 
-    Args:
-        input_file: Path to input Excel file
-        output_file: Path to output Excel file
-        passed_experiments: Set of experiment names that passed QC
+    input_file and output_file are .xlsx paths; passed_experiments is a set
+    of RBP_CELLLINE_ACCESSION names. Locate the *library name header and keep
+    passing libraries until the first empty library cell, retaining other
+    metadata sheets. Rename the original to *_before_filter.xlsx, then save
+    output_file. Return (kept_count, removed_count), or None if no header
+    exists. Workbook, filesystem and worksheet errors propagate.
     """
     print(f"\n{'='*80}")
     print(f"Filtering {input_file}")

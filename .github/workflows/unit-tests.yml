@@ -1,0 +1,16 @@
+name: Offline GEO unit tests
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest pandas openpyxl coverage
+      - run: python -m coverage run --source=04_geo_submission -m pytest -q tests
+      - run: python -m coverage report

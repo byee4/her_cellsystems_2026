@@ -8,14 +8,11 @@ import openpyxl
 from pathlib import Path
 
 def get_passed_experiments(csv_files):
-    """
-    Get list of experiments that passed Manual_QC from CSV files.
+    """Return experiments marked PASS across csv_files.
 
-    Args:
-        csv_files: List of CSV file paths
-
-    Returns:
-        set: Set of experiment names that passed QC
+    csv_files is a list of CSV paths with Experiment and Manual_QC columns.
+    Duplicate experiment names are collapsed into the returned set. PASS is
+    case sensitive in this ENCORE reader. CSV and column errors propagate.
     """
     passed_experiments = set()
 
@@ -36,13 +33,10 @@ def get_passed_experiments(csv_files):
     return passed_experiments
 
 def extract_experiment_from_library_name(library_name):
-    """
-    Extract experiment identifier from library name.
+    """Return the experiment prefix of library_name.
 
-    Library name format: RBP_CELLLINE_ACCESSION_TYPE_repN
-    Experiment format: RBP_CELLLINE_ACCESSION
-
-    Example: DEK_HepG2_4020_IP_rep1 -> DEK_HepG2_4020
+    A library is RBP_CELLLINE_ACCESSION_TYPE_repN; return its first three
+    underscore-separated components. Empty or shorter names return None.
     """
     if not library_name:
         return None
@@ -55,13 +49,14 @@ def extract_experiment_from_library_name(library_name):
     return None
 
 def filter_geo_submission(input_file, output_file, passed_experiments):
-    """
-    Filter GEO submission Excel file to only include passed experiments.
+    """Filter a GEO Metadata worksheet to passed_experiments.
 
-    Args:
-        input_file: Path to input Excel file
-        output_file: Path to output Excel file
-        passed_experiments: Set of experiment names that passed QC
+    input_file and output_file are .xlsx paths; passed_experiments is a set
+    of RBP_CELLLINE_ACCESSION names. Locate the *library name header and keep
+    passing libraries until the first empty library cell, retaining other
+    metadata sheets. Rename the original to *_before_filter.xlsx, then save
+    output_file. Return (kept_count, removed_count), or None if no header
+    exists. Workbook, filesystem and worksheet errors propagate.
     """
     print(f"\n{'='*80}")
     print(f"Filtering {input_file}")
