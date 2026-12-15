@@ -15,9 +15,16 @@ from pathlib import Path
 import re
 
 def get_all_pass_experiments_from_csvs():
-    """
-    Get all experiments with PASS status from encore2 CSV files.
-    Returns dict with experiment as key and sample info as value.
+    """Collect unique PASS experiments from ``encore2/*.reviewed.csv``.
+
+    Input CSVs contain Experiment, RBP, Cells, and a Manual_QC column (matched
+    case-insensitively). QC values are compared case-insensitively with PASS.
+    Files without a QC column are skipped. Paths are relative to the working
+    directory; the input files are read only.
+
+    Returns:
+        Dict keyed by experiment, with experiment, rbp, cells, and csv_source
+        fields from the first matching row for each experiment.
     """
     all_experiments = {}
     csv_files = glob.glob('encore2/*.reviewed.csv')
