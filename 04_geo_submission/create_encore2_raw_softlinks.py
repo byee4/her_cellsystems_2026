@@ -11,9 +11,16 @@ import os
 from pathlib import Path
 
 def get_raw_files_from_csvs():
-    """
-    Get mapping of samples to raw fastq files from CSV files.
-    Returns dict: {experiment: {replicate: {sample_type: fastq_path}}}
+    """Group reviewed encore2 FASTQ paths by experiment and replicate.
+
+    Reads ``encore2/*.reviewed.csv`` relative to the working directory. Files
+    need Experiment, Sample, Input_replicate, CLIP_replicate and input/CLIP
+    FASTQ columns. Incomplete files are skipped and absent paths are omitted.
+    No files or symlinks are created by this reader.
+
+    Returns:
+        Nested dict ``{experiment: {replicate: {fraction: path}}}``, where
+        fractions are INPUT and IP and paths retain their input spelling.
     """
     raw_file_map = {}
     csv_files = glob.glob('encore2/*.reviewed.csv')

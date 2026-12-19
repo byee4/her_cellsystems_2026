@@ -65,12 +65,18 @@ def process_project(project_name, csv_pattern):
     return existing_files, missing_files
 
 def create_raw_folder_with_softlinks(project_name, existing_files):
-    """
-    Create raw folder and softlinks for existing files.
+    """Create a project's raw directory and symlink the supplied existing files.
 
     Args:
-        project_name: Name of project (encore or encore2)
-        existing_files: List of existing file paths
+        project_name: Project directory, normally encore or encore2, relative
+            to the working directory.
+        existing_files: Existing source paths, normally absolute, whose
+            basenames become links under ``<project_name>/raw``. Repeated
+            calls skip links already pointing to the same source.
+
+    Returns:
+        None. Prints counts of created and already-existing links; source
+        files are unchanged.
     """
     raw_dir = f"{project_name}/raw"
 

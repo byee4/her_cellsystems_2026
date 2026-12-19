@@ -63,9 +63,16 @@ def audit_excel_for_duplicates(filename):
     return duplicates
 
 def get_correct_fastq_mapping_from_csvs():
-    """
-    Get the correct fastq file for each library name from CSV files.
-    Returns: {library_name: fastq_file}
+    """Map library names to FASTQ basenames from reviewed encore2 CSVs.
+
+    Reads ``encore2/*.reviewed.csv`` relative to the working directory. Input
+    columns include Experiment, Input_replicate, CLIP_replicate and input/CLIP
+    FASTQ columns (detected case-insensitively by their names). Missing FASTQ
+    paths or replicate values are omitted; incomplete files are skipped.
+
+    Returns:
+        Dict mapping ``<experiment>_INPUT_rep<n>`` and
+        ``<experiment>_IP_rep<n>`` to FASTQ basenames.
     """
     print(f"\n{'='*80}")
     print("Building correct fastq mapping from CSV files")
