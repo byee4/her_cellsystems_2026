@@ -58,7 +58,12 @@ def extract_author_info(encode_paper_file):
     return authors_list
 
 def load_csv_manifests(csv_files):
-    """Load and concatenate all CSV manifest files"""
+    """Read csv_files and return their concatenated manifest DataFrame.
+
+    csv_files is a list of CSV paths in desired row order. Return an empty
+    DataFrame when no paths are supplied, otherwise reset the combined row
+    index. CSV and filesystem errors propagate.
+    """
     dfs = []
     for csv_file in csv_files:
         df = pd.read_csv(csv_file)
@@ -70,13 +75,22 @@ def load_csv_manifests(csv_files):
         return pd.DataFrame()
 
 def get_enriched_windows_files(directory):
-    """Get all enriched windows files from a directory"""
+    """Return enriched-window paths immediately inside directory.
+
+    directory is searched for *enriched_windows.tsv.gz.
+    Return matching paths in sorted order, empty when none match.
+    """
     pattern = os.path.join(directory, "*enriched_windows.tsv.gz")
     files = glob.glob(pattern)
     return sorted(files)
 
 def parse_sample_name(filename):
-    """Parse RBP name, cell type, and accession from filename"""
+    """Return (RBP, cell_type, accession) parsed from filename.
+
+    filename follows RBP_CELLTYPE_ACCESSION.reproducible_enriched_windows.tsv.gz
+    and may include a directory prefix. Fewer than three components yield
+    (None, None, None).
+    """
     basename = os.path.basename(filename)
     # Format: RBP_CELLTYPE_ACCESSION.reproducible_enriched_windows.tsv.gz
     parts = basename.replace('.reproducible_enriched_windows.tsv.gz', '').split('_')

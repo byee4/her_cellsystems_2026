@@ -9,11 +9,10 @@ import re
 from pathlib import Path
 
 def extract_accession_from_library_name(library_name):
-    """
-    Extract accession number from library name.
-    Examples:
-        DEK_HepG2_4020_IP_rep1 -> 4020
-        CRKL_K562_5103_IP_rep1 -> 5103
+    """Return the 4- or 5-digit accession in library_name.
+
+    The accession must occur between underscores, for example
+    ALPHA_K562_4001_IP_rep1 returns 4001. Empty or unmatched names return None.
     """
     if not library_name:
         return None
@@ -25,11 +24,14 @@ def extract_accession_from_library_name(library_name):
     return None
 
 def update_geo_submission_file(filename):
-    """
-    Update GEO submission Excel file to include accession numbers in titles.
+    """Insert accessions into GEO sample titles in filename.
 
-    Args:
-        filename: Path to GEO submission Excel file
+    filename is an .xlsx workbook with a Metadata sheet, a SAMPLES marker
+    and a *library name header. Insert each accession after the leading RBP
+    name, or prefix the title; titles already containing it in brackets or
+    parentheses are preserved. Save the updated workbook and *_backup.xlsx.
+    Return (updated_count, skipped_count), or None without required markers.
+    Workbook and filesystem errors propagate.
     """
     print(f"\n{'='*70}")
     print(f"Processing: {filename}")
@@ -138,8 +140,12 @@ def update_geo_submission_file(filename):
     return updated_count, skipped_count
 
 def verify_unique_titles(filename):
-    """
-    Verify that all titles in the file are unique.
+    """Print whether sample titles in filename are unique.
+
+    filename is an .xlsx workbook with a Metadata sheet and a *library name
+    header. Report duplicates among nonempty titles before the first empty
+    library cell. Return None without modifying the workbook. Workbook and
+    filesystem errors propagate.
     """
     wb = openpyxl.load_workbook(filename)
     ws = wb['Metadata']
